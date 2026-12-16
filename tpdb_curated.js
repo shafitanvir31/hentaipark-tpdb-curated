@@ -38,29 +38,46 @@
     pervz:              { id: 46615, op: 'Site',        label: 'Pervz',                color: '#6D4C41', subsites: false, extraIds: [51259] },
   };
 
+  // 21 deduplicated parent/site queries covering all 33 studios at once.
+  const ALL_33_QUERIES = [
+    { id: 92,    op: 'Site/Parent' },         // Brazzers
+    { id: 786,   op: 'Site/Parent' },         // BangBros
+    { id: 20,    op: 'Site/Parent' },         // Reality Kings
+    { id: 278,   op: 'Site/Parent' },         // TeamSkeet (+ Swappz, Pervz)
+    { id: 441,   op: 'Site/Parent' },         // Family Strokes (+ Sis Loves Me, Perv Mom, Dad Crush)
+    { id: 130,   op: 'Site/Parent' },         // Naughty America
+    { id: 4432,  op: 'Site/Parent' },         // Adult Time (+ Pure Taboo)
+    { id: 65,    op: 'Site/Parent' },         // Mofos (+ I Know That Girl)
+    { id: 2601,  op: 'Site/Parent' },         // MYLF
+    { id: 127,   op: 'Site/Parent/Network' }, // Nubiles (+ Nubiles Porn, Nubile Films, Bratty Sis, Step Siblings Caught, Moms Teach Sex)
+    { id: 415,   op: 'Site/Parent' },         // LetsDoeIt
+    { id: 6744,  op: 'Site/Parent' },         // Adult Prime
+    { id: 3374,  op: 'Site/Parent' },         // New Sensations (+ Family XXX)
+    { id: 988,   op: 'Site/Parent' },         // BANG!
+    { id: 267,   op: 'Site/Parent' },         // Babes
+    { id: 346,   op: 'Site/Parent' },         // Property Sex
+    { id: 2585,  op: 'Site' },                // MILFed
+    { id: 250,   op: 'Site' },                // Passion HD
+    { id: 4554,  op: 'Site' },                // Family Therapy XXX
+    { id: 436,   op: 'Site' },                // My Pervy Family
+    { id: 72983, op: 'Site/Parent' },         // SpiceVids
+  ];
+
   const BUNDLES = {
     bundle_top: {
       label: '热门大厂精选',
-      en: 'Top 6 Networks',
-      zhHant: '熱門大廠精選',
       keys: ['brazzers', 'bangbros', 'realitykings', 'teamskeet', 'naughtyamerica', 'adulttime'],
     },
     bundle_networks: {
       label: '更多厂牌精选',
-      en: 'More Networks',
-      zhHant: '更多廠牌精選',
       keys: ['mofos', 'mylf', 'nubiles', 'letsdoeit', 'adultprime', 'newsensations'],
     },
     bundle_family: {
       label: '家庭与剧情精选',
-      en: 'Family & Taboo',
-      zhHant: '家庭與劇情精選',
       keys: ['familystrokes', 'brattysis', 'nubiles', 'puretaboo', 'familytherapyxxx', 'mypervyfamily'],
     },
     bundle_more: {
       label: '其他收录站点',
-      en: 'More Studios',
-      zhHant: '其他收錄站點',
       keys: ['bang', 'babes', 'milfed', 'passionhd', 'nubilefilms', 'propertysex'],
     },
   };
@@ -81,6 +98,11 @@
   ];
 
   const feeds = [
+    {
+      key: 'all_33',
+      label: '全部33站最新',
+      options: [{ key: 'sort', label: '排序', type: 'select', default: 'recently_released', values: SORT_OPTIONS }],
+    },
     ...Object.entries(BUNDLES).map(([key, b]) => ({
       key,
       label: b.label,
@@ -99,6 +121,7 @@
   ];
 
   const searchStudioValues = [
+    { value: 'all_33', label: '全部33站' },
     ...Object.entries(BUNDLES).map(([key, b]) => ({ value: key, label: b.label })),
     ...Object.entries(STUDIOS).map(([key, st]) => ({ value: key, label: st.label })),
   ];
@@ -108,6 +131,8 @@
       'zh-Hant': {
         'TPDB Studios': 'TPDB Studios',
         '精选 33 家欧美知名厂牌的 TPDB 最新目录、搜索与原站跳转': '精選 33 家歐美知名廠牌的 TPDB 最新目錄、搜尋與原站跳轉',
+        '全部33站最新': '全部33站最新',
+        '全部33站': '全部33站',
         '热门大厂精选': '熱門大廠精選',
         '更多厂牌精选': '更多廠牌精選',
         '家庭与剧情精选': '家庭與劇情精選',
@@ -143,6 +168,8 @@
       'en': {
         'TPDB Studios': 'TPDB Studios',
         '精选 33 家欧美知名厂牌的 TPDB 最新目录、搜索与原站跳转': 'Curated catalog, search, and original studio links for 33 top studios via TPDB',
+        '全部33站最新': 'All 33 Latest',
+        '全部33站': 'All 33 Studios',
         '热门大厂精选': 'Top 6 Networks',
         '更多厂牌精选': 'More Networks',
         '家庭与剧情精选': 'Family & Taboo',
@@ -180,7 +207,7 @@
 
     key: 'tpdb_curated',
     name: 'TPDB Studios',
-    version: '0.2.0',
+    version: '0.3.0',
     minAppVersion: '0.13.6',
     type: 'video',
     category: 'adult',
@@ -195,16 +222,17 @@
 
     API_BASE: 'https://api.theporndb.net',
     STUDIOS,
+    ALL_33_QUERIES,
     BUNDLES,
     VALID_SORTS: SORT_OPTIONS.map((x) => x.value),
     VALID_SEARCH_SORTS: SEARCH_SORT_OPTIONS.map((x) => x.value),
 
-    defaultFeed: 'bundle_top',
+    defaultFeed: 'all_33',
     feeds,
 
     searchHint: '输入片名、演员或关键词',
     searchFilters: [
-      { key: 'studio', label: '厂牌', type: 'select', default: 'bundle_top', values: searchStudioValues },
+      { key: 'studio', label: '厂牌', type: 'select', default: 'all_33', values: searchStudioValues },
       { key: 'sort', label: '排序', type: 'select', default: 'most_relevant', values: SEARCH_SORT_OPTIONS },
     ],
 
@@ -279,26 +307,27 @@
       return token;
     },
 
-    async apiGet(path, params = {}) {
+    async apiGet(path, params = {}, opts = {}) {
       const token = this.getToken();
-      if (!this._limiter) this._limiter = Park.utils.rateLimiter(220);
+      if (!this._limiter) this._limiter = Park.utils.rateLimiter(180);
       const cleanParams = {};
       for (const [k, v] of Object.entries(params)) {
         if (v !== undefined && v !== null && v !== '') cleanParams[k] = String(v);
       }
       let res;
-      for (let attempt = 0; attempt < 2; attempt++) {
+      const maxAttempts = opts.bestEffort ? 2 : 2;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
         await this._limiter();
         res = await this.http.request({
           url: this.API_BASE + path,
           method: 'GET',
           params: cleanParams,
           headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' },
-          timeout: 25000,
+          timeout: opts.bestEffort ? 15000 : 25000,
         });
-        if (res.status !== 429 || attempt === 1) break;
-        const waitSec = Math.min(5, Math.max(2, Number(res.headers?.['retry-after']) || 3));
-        await Park.utils.sleep(waitSec * 1000);
+        if (res.status !== 429 || attempt === maxAttempts - 1) break;
+        const waitMs = opts.bestEffort ? 1500 : Math.min(5, Math.max(2, Number(res.headers?.['retry-after']) || 3)) * 1000;
+        await Park.utils.sleep(waitMs);
       }
       if (res.status === 401 || res.status === 403) {
         throw Park.error('LOGIN_REQUIRED', 'TPDB API Token 无效或已过期，请重新输入');
@@ -378,7 +407,14 @@
       return slug ? `https://theporndb.net/scenes/${encodeURIComponent(slug)}` : 'https://theporndb.net';
     },
 
+    cacheScene(scene) {
+      if (!scene || !scene.id) return;
+      if (!this._sceneCache) this._sceneCache = Park.utils.lruMap(500);
+      this._sceneCache.set(String(scene.id), scene);
+    },
+
     toWorkItem(scene) {
+      this.cacheScene(scene);
       const id = String(scene?.id || '').trim();
       const title = String(scene?.title || '').trim();
       if (!id || !title) return null;
@@ -415,6 +451,86 @@
         const cmp = String(b?.date || '').localeCompare(String(a?.date || ''));
         return cmp !== 0 ? cmp : (Number(b?._id) || 0) - (Number(a?._id) || 0);
       });
+    },
+
+    async queryAll33({ page, sort, extraParams = {} }) {
+      const PAGE_SIZE = 30;
+      const PAGES_PER_BATCH = 8; // 21 studios * 15 = ~315 scenes -> serves 8-10 pages from 1 cached batch!
+      const isSearch = Object.keys(extraParams).length > 0;
+      const perUpstream = isSearch ? 10 : 15;
+      const pagesPerBatch = isSearch ? 6 : PAGES_PER_BATCH;
+      const batchIndex = Math.floor((page - 1) / pagesPerBatch) + 1;
+      const offsetInBatch = ((page - 1) % pagesPerBatch) * PAGE_SIZE;
+
+      if (!this._all33Cache) this._all33Cache = new Map();
+      const cacheKey = JSON.stringify({ b: batchIndex, sort, extra: extraParams });
+      const cached = this._all33Cache.get(cacheKey);
+      const TTL_MS = 10 * 60 * 1000;
+
+      let entry;
+      if (cached && Date.now() - cached.time < TTL_MS) {
+        entry = cached;
+      } else {
+        // Ensure token exists up front before launching batch
+        this.getToken();
+        let authErr = null;
+        let lastErr = null;
+        let succeeded = 0;
+        let anyMoreUpstream = false;
+
+        const results = await Park.utils.mapLimit(this.ALL_33_QUERIES, 4, async (q) => {
+          try {
+            const data = await this.apiGet(
+              '/scenes',
+              {
+                site_id: String(q.id),
+                site_operation: q.op,
+                orderBy: sort,
+                page: String(batchIndex),
+                per_page: String(perUpstream),
+                ...extraParams,
+              },
+              { bestEffort: true }
+            );
+            succeeded++;
+            const rows = Array.isArray(data?.data) ? data.data : [];
+            const lastPage = Number(data?.meta?.last_page || 1);
+            if (batchIndex < lastPage && rows.length > 0) anyMoreUpstream = true;
+            return rows;
+          } catch (e) {
+            if (e?.code === 'LOGIN_REQUIRED') authErr = e;
+            lastErr = e;
+            return [];
+          }
+        });
+
+        if (succeeded === 0) {
+          throw authErr || lastErr || Park.error('HTTP', 'TPDB 请求失败（HTTP {status}）', { params: { status: 0 } });
+        }
+
+        const seen = new Set();
+        const combined = [];
+        for (const rows of results) {
+          for (const row of rows) {
+            if (row?.id && !seen.has(row.id)) {
+              seen.add(row.id);
+              combined.push(row);
+            }
+          }
+        }
+        if (sort !== 'most_relevant') this.sortMerged(combined, sort);
+        const items = combined.map((s) => this.toWorkItem(s)).filter(Boolean);
+        entry = { time: Date.now(), items, anyMoreUpstream };
+        if (this._all33Cache.size >= 16) {
+          this._all33Cache.delete(this._all33Cache.keys().next().value);
+        }
+        this._all33Cache.set(cacheKey, entry);
+      }
+
+      const slice = entry.items.slice(offsetInBatch, offsetInBatch + PAGE_SIZE);
+      const moreInBatch = offsetInBatch + PAGE_SIZE < entry.items.length;
+      const hasNext = moreInBatch || (slice.length > 0 && entry.anyMoreUpstream);
+      return { items: slice, page, hasNext };
     },
 
     async queryStudioScenes(studioKey, { page, perPage, sort, subsite, extraParams = {} }) {
@@ -522,6 +638,9 @@
       const page = Math.max(1, Math.floor(Number(req.page) || 1));
       const sort = String(req.options?.sort || 'recently_released');
       if (!this.VALID_SORTS.includes(sort)) throw Park.error('CONFIG', '筛选参数无效');
+      if (key === 'all_33') {
+        return this.queryAll33({ page, sort });
+      }
       if (this.BUNDLES[key]) {
         return this.queryBundle(key, { page, sort });
       }
@@ -553,9 +672,11 @@
       const keyword = String(req.keyword || '').trim();
       if (!keyword) return { items: [], page: 1, hasNext: false };
       const page = Math.max(1, Math.floor(Number(req.page) || 1));
-      const rawStudio = String(req.filters?.studio || 'bundle_top');
-      const studio = rawStudio === 'all' ? 'bundle_top' : rawStudio;
-      if (!this.BUNDLES[studio] && !this.STUDIOS[studio]) throw Park.error('CONFIG', '筛选参数无效');
+      const rawStudio = String(req.filters?.studio || 'all_33');
+      const studio = rawStudio === 'all' ? 'all_33' : rawStudio;
+      if (studio !== 'all_33' && !this.BUNDLES[studio] && !this.STUDIOS[studio]) {
+        throw Park.error('CONFIG', '筛选参数无效');
+      }
       const parsed = this.parseStructuredQuery(keyword);
       const requestedSort = String(req.filters?.sort || '');
       const sort = requestedSort && this.VALID_SEARCH_SORTS.includes(requestedSort)
@@ -583,6 +704,9 @@
         };
       }
       const effectiveSort = (parsed.extraParams.q || sort !== 'most_relevant') ? sort : 'recently_released';
+      if (studio === 'all_33') {
+        return this.queryAll33({ page, sort: effectiveSort, extraParams: parsed.extraParams });
+      }
       if (this.BUNDLES[studio]) {
         return this.queryBundle(studio, { page, sort: effectiveSort, extraParams: parsed.extraParams });
       }
@@ -605,8 +729,12 @@
     async detail(id) {
       const cleanId = String(id || '').trim();
       if (!/^[A-Za-z0-9_-]{4,128}$/.test(cleanId)) throw Park.error('NOT_FOUND', '作品编号无效');
-      const data = await this.apiGet('/scenes/' + encodeURIComponent(cleanId));
-      const scene = data?.data;
+      let scene = this._sceneCache?.get(cleanId);
+      if (!scene || !scene.id || !scene.title || !Array.isArray(scene.tags)) {
+        const data = await this.apiGet('/scenes/' + encodeURIComponent(cleanId));
+        scene = data?.data;
+        if (scene) this.cacheScene(scene);
+      }
       if (!scene || !scene.id || !scene.title) throw Park.error('NOT_FOUND', '作品不存在');
 
       const originalUrl = this.sceneUrl(scene);
@@ -622,7 +750,7 @@
       if (synopsis) descParts.push(synopsis);
       descParts.push('Original Link: ' + originalUrl);
 
-      const defaultScope = matched?.key || 'bundle_top';
+      const defaultScope = matched?.key || 'all_33';
       const studioTags = [];
       if (scene?.site?.id && siteName) {
         studioTags.push({ name: siteName, keyword: `subsite:${scene.site.id}:${siteName}`, filters: {} });

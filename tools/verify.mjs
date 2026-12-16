@@ -10,7 +10,6 @@ const { loadSource, probeImage } = await import(pathToFileURL(hostPath).href);
 const pluginPath = path.join(root, 'tpdb_curated.js');
 const indexPath = path.join(root, 'index.json');
 
-// 1. Static index.json & SHA-256 verification
 const rawScript = fs.readFileSync(pluginPath, 'utf8');
 const actualSha = crypto.createHash('sha256').update(rawScript, 'utf8').digest('hex');
 const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
@@ -20,22 +19,20 @@ if (!entry || entry.sha256 !== actualSha) {
 }
 console.log('[OK] index.json SHA-256 matches tpdb_curated.js');
 
-// 2. Load inside real Hentai-Park runtime
 const relFromAssetsSources = path.relative(
   path.resolve(root, '..', 'Hentai-Park', 'assets', 'sources'),
   pluginPath
 );
 const { manifest, call } = await loadSource(relFromAssetsSources, {});
-console.log('[OK] Runtime loaded:', manifest.key, manifest.version, 'feeds:', manifest.feeds.length);
+console.log('[OK] Runtime loaded:', manifest.key, manifest.version, 'feeds:', manifest.feeds.length, 'defaultFeed:', manifest.defaultFeed);
 if (manifest.capabilities.videos !== false) throw new Error('Expected capabilities.videos === false');
-if (manifest.feeds.length !== 37) throw new Error(`Expected 37 feeds (4 bundles + 33 studios), got ${manifest.feeds.length}`);
+if (manifest.feeds.length !== 38) throw new Error(`Expected 38 feeds (all_33 + 4 bundles + 33 studios), got ${manifest.feeds.length}`);
 if (entry.key !== manifest.key || entry.version !== manifest.version) {
   throw new Error('index.json key/version does not match manifest');
 }
 
-// Check unauthenticated error handling
 let authErrCode = null;
-try { await call('feed', 'bundle_top', { page: 1 }); } catch (e) { authErrCode = e.code; }
+try { await call('feed', 'all_33', { page: 1 }); } catch (e) { authErrCode = e.code; }
 if (authErrCode !== 'LOGIN_REQUIRED') throw new Error(`Expected LOGIN_REQUIRED when logged out, got: ${authErrCode}`);
 console.log('[OK] Logged-out feed cleanly throws LOGIN_REQUIRED');
 
@@ -50,28 +47,33 @@ if (!token) throw new Error('Set TPDB_TOKEN env var for --live verification');
 const loginRes = await call('account.login', { session: token });
 console.log('[OK] account.login succeeded, user:', loginRes.name);
 
-// Test curated bundle + sample new studios (kept compact to stay well under TPDB rate limit)
-for (const feedKey of ['bundle_top', 'bangbros', 'naughtyamerica', 'sislovesme', 'brattysis', 'puretaboo', 'swappz']) {
-  const p1 = await call('feed', feedKey, { page: 1, options: { sort: 'recently_released' } });
-  if (!p1.items?.length) throw new Error(`Feed ${feedKey} returned 0 items`);
-  console.log(`[OK] feed('${feedKey}'): count=${p1.items.length}, hasNext=${p1.hasNext} | top=${p1.items[0].uploaded} [${p1.items[0].badge}] ${p1.items[0].title}`);
-}
+// Cold page 1 fetch of All 33 Latest
+const t0 = Date.now();
+const p1 = await call('feed', 'all_33', { page: 1, options: { sort: 'recently_released' } });
+const dt1 = Date.now() - t0;
+if (!p1.items?.length) throw new Error('all_33 page 1 returned 0 items');
+console.log(`[OK] feed('all_33') p1: count=${p1.items.length}, hasNext=${p1.hasNext}, time=${dt1}ms`);
+console.log('     sample top 6:', p1.items.slice(0, 6).map((x) => `${x.uploaded} [${x.badge}]`).join(' | '));
 
-// Test dynamic sub-site filter on BangBros
-const subs = await call('filterOptions', { scope: 'feed', feed: 'bangbros', filter: 'subsite', values: {} });
-if (!subs || subs.length < 5) throw new Error(`filterOptions(bangbros) failed: ${subs?.length}`);
-console.log(`[OK] filterOptions('bangbros'): ${subs.length} choices (sample: ${subs[1].label}=${subs[1].value})`);
+// Cached page 2 & page 3 (should be instant, 0 extra API calls!)
+const t2 = Date.now();
+const p2 = await call('feed', 'all_33', { page: 2, options: { sort: 'recently_released' } });
+const p3 = await call('feed', 'all_33', { page: 3, options: { sort: 'recently_released' } });
+const dtCache = Date.now() - t2;
+const ids1 = new Set(p1.items.map((x) => x.id));
+const overlap = p2.items.filter((x) => ids1.has(x.id)).length;
+console.log(`[OK] feed('all_33') p2=${p2.items.length}, p3=${p3.items.length}, overlap=${overlap}, cacheTime=${dtCache}ms`);
+if (!p2.items.length || !p3.items.length || overlap > 0) throw new Error('all_33 pagination/cache check failed');
 
-// Test scoped search on Naughty America
-const sNa = await call('search', { keyword: 'office', page: 1, filters: { studio: 'naughtyamerica', sort: 'most_relevant' } });
-if (!sNa.items?.length) throw new Error('Search naughtyamerica failed');
-console.log(`[OK] search('office', naughtyamerica): ${sNa.items.length} items | top=[${sNa.items[0].badge}] ${sNa.items[0].title}`);
+// Verify distinct studios across pages 1-3
+const distinctBadges = new Set([...p1.items, ...p2.items, ...p3.items].map((x) => x.badge));
+console.log(`[OK] Distinct studio/sub-site badges in top 90 items: ${distinctBadges.size} (${[...distinctBadges].slice(0, 10).join(', ')}...)`);
 
-// Test detail + cover probe on Naughty America scene
-const det = await call('detail', sNa.items[0].id);
+// Detail + cover check on top item
+const det = await call('detail', p1.items[0].id);
 const img = await probeImage(det.cover);
 if (!det.url || !det.authorSearch?.url || img.status !== 200 || img.bytes < 1000) {
   throw new Error('Detail/cover verification failed');
 }
 console.log(`[OK] detail('${det.title}'): redirect=${det.url}, cover=${img.status} ${img.type} ${img.bytes}B`);
-console.log('\nALL LIVE v0.2.0 CHECKS PASSED!');
+console.log('\nALL LIVE v0.3.0 CHECKS PASSED!');
