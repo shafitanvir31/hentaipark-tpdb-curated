@@ -9,11 +9,11 @@ const pluginPath = path.join(root, pluginFile);
 const scriptText = fs.readFileSync(pluginPath, 'utf8');
 const sha256 = crypto.createHash('sha256').update(scriptText, 'utf8').digest('hex');
 
-const keyMatch = /key:\s*'([^']+)'/.exec(scriptText);
-const nameMatch = /name:\s*'([^']+)'/.exec(scriptText);
-const versionMatch = /version:\s*'([^']+)'/.exec(scriptText);
-const minAppMatch = /minAppVersion:\s*'([^']+)'/.exec(scriptText);
-const descMatch = /description:\s*'([^']+)'/.exec(scriptText);
+const keyMatch = /^\s+key:\s*'([^']+)',\s*$/m.exec(scriptText);
+const nameMatch = /^\s+name:\s*'([^']+)',\s*$/m.exec(scriptText);
+const versionMatch = /^\s+version:\s*'([^']+)',\s*$/m.exec(scriptText);
+const minAppMatch = /^\s+minAppVersion:\s*'([^']+)',\s*$/m.exec(scriptText);
+const descMatch = /^\s+description:\s*'([^']+)',\s*$/m.exec(scriptText);
 
 if (!keyMatch || !nameMatch || !versionMatch || !minAppMatch || !descMatch) {
   throw new Error('Failed to extract plugin metadata fields from ' + pluginFile);

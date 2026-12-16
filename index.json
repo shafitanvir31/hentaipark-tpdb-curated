@@ -5,11 +5,11 @@
     {
       "key": "tpdb_curated",
       "name": "TPDB Studios",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "minAppVersion": "0.13.6",
-      "description": "仅收录 Brazzers、Reality Kings 与 TeamSkeet 的最新作品目录、搜索与原站跳转",
+      "description": "精选 33 家欧美知名厂牌的 TPDB 最新目录、搜索与原站跳转",
       "file": "tpdb_curated.js",
-      "sha256": "0b50480a437366b375d757f090f07edda77dfbffb16c7a27fd070fdd17b4c272",
+      "sha256": "fa26101d1a6c9175ea73df85a1d1c14d6b5148f3025b9f1fe700799b8553789b",
       "apiVersion": 2
     }
   ]
