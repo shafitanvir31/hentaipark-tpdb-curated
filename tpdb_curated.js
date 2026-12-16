@@ -207,7 +207,7 @@
 
     key: 'tpdb_curated',
     name: 'TPDB Studios',
-    version: '0.3.0',
+    version: '0.3.1',
     minAppVersion: '0.13.6',
     type: 'video',
     category: 'adult',
@@ -434,8 +434,7 @@
         coverAspect: 16 / 9,
         duration,
         uploaded: date,
-        badge: siteName || matched?.label || 'TPDB',
-        badgeColor: matched?.color || '#E5484D',
+        authors: siteName ? [siteName] : (matched?.label ? [matched.label] : []),
         mediaKind: 'video',
         tags: Array.isArray(scene?.tags)
           ? scene.tags.slice(0, 12).map((t) => String(t?.name || '').trim()).filter(Boolean)

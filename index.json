@@ -5,11 +5,11 @@
     {
       "key": "tpdb_curated",
       "name": "TPDB Studios",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "minAppVersion": "0.13.6",
       "description": "精选 33 家欧美知名厂牌的 TPDB 最新目录、搜索与原站跳转",
       "file": "tpdb_curated.js",
-      "sha256": "33e95c91459a2380f17182b1f2308a8357d732f955ac4cc97624d130db3fe6de",
+      "sha256": "378124e0108c9dded549755a01512934fb48e37a5105ea5efdacc1ed6140d34c",
       "apiVersion": 2
     }
   ]

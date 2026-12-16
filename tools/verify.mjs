@@ -53,7 +53,8 @@ const p1 = await call('feed', 'all_33', { page: 1, options: { sort: 'recently_re
 const dt1 = Date.now() - t0;
 if (!p1.items?.length) throw new Error('all_33 page 1 returned 0 items');
 console.log(`[OK] feed('all_33') p1: count=${p1.items.length}, hasNext=${p1.hasNext}, time=${dt1}ms`);
-console.log('     sample top 6:', p1.items.slice(0, 6).map((x) => `${x.uploaded} [${x.badge}]`).join(' | '));
+console.log('     sample top 6:', p1.items.slice(0, 6).map((x) => `${x.uploaded} [${x.authors?.[0]}]`).join(' | '));
+if (p1.items.some((x) => x.badge)) throw new Error('Expected no badge overlay on thumbnails');
 
 // Cached page 2 & page 3 (should be instant, 0 extra API calls!)
 const t2 = Date.now();
@@ -66,8 +67,8 @@ console.log(`[OK] feed('all_33') p2=${p2.items.length}, p3=${p3.items.length}, o
 if (!p2.items.length || !p3.items.length || overlap > 0) throw new Error('all_33 pagination/cache check failed');
 
 // Verify distinct studios across pages 1-3
-const distinctBadges = new Set([...p1.items, ...p2.items, ...p3.items].map((x) => x.badge));
-console.log(`[OK] Distinct studio/sub-site badges in top 90 items: ${distinctBadges.size} (${[...distinctBadges].slice(0, 10).join(', ')}...)`);
+const distinctBadges = new Set([...p1.items, ...p2.items, ...p3.items].map((x) => x.authors?.[0]).filter(Boolean));
+console.log(`[OK] Distinct studio/sub-site labels below thumbnails in top 90 items: ${distinctBadges.size} (${[...distinctBadges].slice(0, 10).join(', ')}...)`);
 
 // Detail + cover check on top item
 const det = await call('detail', p1.items[0].id);
