@@ -207,10 +207,11 @@
 
     key: 'tpdb_curated',
     name: 'TPDB Studios',
-    version: '0.3.1',
+    version: '0.3.2',
     minAppVersion: '0.13.6',
     type: 'video',
     category: 'adult',
+    browseLayout: 'list',
     color: '#E5484D',
     description: '精选 33 家欧美知名厂牌的 TPDB 最新目录、搜索与原站跳转',
     homepage: 'https://theporndb.net',
@@ -425,11 +426,10 @@
       const performers = Array.isArray(scene?.performers)
         ? scene.performers.map((p) => String(p?.parent?.name || p?.name || '').trim()).filter(Boolean)
         : [];
-      const subtitleParts = [siteName, date, performers.slice(0, 3).join(', ')].filter(Boolean);
       return {
         id,
         title,
-        subtitle: subtitleParts.join(' · '),
+        subtitle: performers.slice(0, 4).join(', '),
         cover: this.coverFromScene(scene),
         coverAspect: 16 / 9,
         duration,
