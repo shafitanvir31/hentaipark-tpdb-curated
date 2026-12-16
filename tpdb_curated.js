@@ -207,9 +207,9 @@
 
     key: 'tpdb_curated',
     name: 'TPDB Studios',
-    version: '0.3.2',
+    version: '0.3.3',
     minAppVersion: '0.13.6',
-    type: 'video',
+    type: 'article',
     category: 'adult',
     browseLayout: 'list',
     color: '#E5484D',
@@ -435,7 +435,7 @@
         duration,
         uploaded: date,
         authors: siteName ? [siteName] : (matched?.label ? [matched.label] : []),
-        mediaKind: 'video',
+        mediaKind: 'article',
         tags: Array.isArray(scene?.tags)
           ? scene.tags.slice(0, 12).map((t) => String(t?.name || '').trim()).filter(Boolean)
           : [],
@@ -795,6 +795,8 @@
       if (performerTags.length) tagGroups.push({ namespace: 'performer', label: '演员', tags: performerTags });
       if (sceneTags.length) tagGroups.push({ namespace: 'tag', label: '标签', tags: sceneTags });
 
+      const bodyText = descParts.join('\n\n') || originalUrl;
+
       return {
         id: String(scene.id),
         title: String(scene.title).trim(),
@@ -805,12 +807,13 @@
         // On iOS, tapping this author row triggers contentLink -> Safari openURL(originalUrl).
         authors: [`Open on ${siteName} ↗`],
         authorSearch: { url: originalUrl },
-        description: descParts.join('\n\n'),
+        description: '',
+        blocks: [{ type: 'text', text: bodyText }],
         uploaded: date,
         duration,
         badge: siteName,
         badgeColor: matched?.color || '#E5484D',
-        mediaKind: 'video',
+        mediaKind: 'article',
         tags: tagGroups,
         chapters: null,
         related: [],
